@@ -617,6 +617,189 @@ def kaisu_reply(username: str, n: int, rnd: random.Random, used=()) -> str:
     return "\n".join([pick(HEAD, used, rnd).format(n=name_of(username)), pick(band, used, rnd), pick(TEASE, used, rnd)])
 
 
+# ---- 9週目（12/14〜12/20）の新しいお題。12/08 みかちゃんOK「同じお題は3週間あける・新しいお題で」 ----
+# 翌朝8時の投稿に、この表と同じ中身の「まとめ」を出す（フォローする理由づくり）。表を変えたら朝の投稿も合わせる
+TOSHINOSA = [  # 2人の年の差（数の大きさだけ）→ 年末の歩幅
+    (0, ["同い年の2人は、歩幅が似てる。楽なぶん、2人とも相手が決めてくれるのを待ちやすいよ。年末の予定は、あんたから1つ出しな。",
+         "同い年は、張り合いやすい組み合わせ。どっちが先に折れるかで止まりやすいから、年内は小さく先に折れた方が得だね。"]),
+    (2, ["1つ2つの差は、ほぼ同じ景色を見てる2人。違いが出るのは、忙しさの波だけ。12月は向こうの波に合わせすぎないことだね。",
+         "少しの差は、似てるようでずれる。そのずれは、話せばすぐ埋まる程度のものに視えるよ。"]),
+    (5, ["3つから5つの差は、片方が少し先を歩く形。先を歩く側が、年末に振り返ってくれるかを見ておきな。",
+         "そのくらいの差は、頼る役と頼られる役が決まりやすい。決まった役を、年内に一度だけ入れ替えてみな。"]),
+    (9, ["6つから9つの差は、見てきた景色が違う2人。話が合わない所を責めずに、教え合える所を1つ持つと強いよ。",
+         "そのくらい離れると、年末の過ごし方の当たり前が違う。先に聞いておけば、すれ違いは半分になるね。"]),
+    (10 ** 6, ["10以上の差は、時間の流れ方が違う2人。焦る側と構える側に分かれやすい。焦ってる方が先に言葉にしな。",
+               "大きく離れた2人は、周りの目より、2人の決めごとを先に置くと楽になる。年内に1つ決めておきな。"]),
+]
+HI_KAMI = {  # 2人の誕生日の「日」を1桁にした数の差（0／1〜2／3〜5／6〜8）→ 返事の噛み合わせ
+    0: ["同じ数の2人は、返事のテンポが似てる。そのぶん、2人とも黙ると長引きやすいよ。",
+        "同じ数同士は、言わなくても伝わる気がする。年末は、伝わってるつもりを1つ言葉にしな。"],
+    1: ["近い数の2人は、返事の速さが少しだけずれる。遅い方を責めないのが、続くこつだね。",
+        "半歩ずれの2人。片方が先に動いて、もう片方が受ける形が合ってるよ。"],
+    2: ["少し離れた数の2人は、連絡の重さの感じ方が違う。軽い一通を、重く受け取りすぎないことだね。",
+        "間のある2人。会えば合うのに、文字だとずれやすい。大事な話は、会った時に回しな。"],
+    3: ["離れた数の2人は、正反対のテンポ。惹かれ合うけど、待つ時間が長く感じやすいよ。",
+        "向かい合う数の2人。片方が急ぐほど、もう片方は止まる。年末は、急ぐ側が一度だけ手を止めてみな。"],
+}
+KARE_FUYU = {  # 彼の生まれ月 → 冬の甘え方
+    1: "冬は弱いところを見せない。疲れてても「大丈夫」と言いやすいから、言葉より顔色を見な。",
+    2: "冬は人の輪に入りたがる。2人きりより、誰かといる時に機嫌がいいことが多いよ。",
+    3: "冬は気持ちが内にこもりやすい。返事が遅い日は、追わずに1日置くと戻ってくるね。",
+    4: "冬は動けなくてもどかしい。誘いは向こうから来にくいから、軽い用事で呼んでみな。",
+    5: "冬は居心地のいい所から動かない。会うなら、彼の近くの店が通りやすいよ。",
+    6: "冬は話し相手が欲しくなる。長い文より、短い問いかけに乗ってきやすいね。",
+    7: "冬は家のことに気が向く。年末に連絡が減っても、冷めたとは限らないよ。",
+    8: "冬は褒められると元気になる。1つ具体的に褒めると、返事の温度が上がりやすいね。",
+    9: "冬は段取りで頭がいっぱいになる。会う日を決めるなら、早めに候補を2つ出しな。",
+    10: "冬は人に合わせて疲れやすい。会った時は、何も決めなくていい時間をあげな。",
+    11: "冬は本音が深くなる。軽い話の途中で、ぽろっと大事なことを言うから聞き逃さないことだね。",
+    12: "冬は誕生日も年末も重なって忙しい。会えない日が続いても、年明けに戻る流れに視えるよ。",
+}
+ANTA_NENREI = [  # あんたの年齢 → この冬の恋の運び方
+    (24, ["この冬は、待つより試す年頃。小さく誘って、断られても次に行ける軽さがあんたの強みだよ。",
+          "この冬は、相手を見る目を育てる時。言葉より、約束を守るかを1つだけ見ておきな。"]),
+    (29, ["この冬は、先のことを考えすぎて動けなくなりやすい。年内は、1つだけ先に決めてみな。",
+          "この冬は、周りと比べて焦りやすい。比べる相手は、去年のあんただけでいいよ。"]),
+    (34, ["この冬は、はっきり聞いていい時。曖昧なまま年を越すより、1つ確かめておきな。",
+          "この冬は、仕事と恋の両方を抱えやすい。会う日を先に決めると、両方が楽になるね。"]),
+    (39, ["この冬は、我慢が上手すぎるのが癖。年内に1つ、我慢しないことを決めな。",
+          "この冬は、相手の都合に合わせすぎやすい。あんたの都合を、1回だけ先に言ってみな。"]),
+    (49, ["この冬は、人の世話より自分を先にしていい時。あんたが機嫌よくいると、縁の方から寄ってくるよ。",
+          "この冬は、過去の恋の答え合わせをしたくなる。答えは出さなくていい。今の人を見な。"]),
+    (10 ** 6, ["この冬は、肩の力を抜くほど縁が動く。自分のための予定を、年内に1つ入れな。",
+               "この冬は、言いたいことを短く言える時。長い前置きなしで、1つ伝えてみな。"]),
+]
+SEIZA_NAMES = {"牡羊": "牡羊座", "おひつじ": "牡羊座", "牡牛": "牡牛座", "おうし": "牡牛座", "双子": "双子座", "ふたご": "双子座",
+               "蟹": "蟹座", "かに": "蟹座", "獅子": "獅子座", "しし": "獅子座", "乙女": "乙女座", "おとめ": "乙女座",
+               "天秤": "天秤座", "てんびん": "天秤座", "蠍": "蠍座", "さそり": "蠍座", "射手": "射手座", "いて": "射手座",
+               "山羊": "山羊座", "やぎ": "山羊座", "水瓶": "水瓶座", "みずがめ": "水瓶座", "魚": "魚座", "うお": "魚座"}
+SEIZA_XMAS = {  # 彼の星座 → クリスマス前の1週間の気持ちの向き
+    "牡羊座": "牡羊座の男は、直前に勢いで予定を入れやすい。誘うなら、今週のうちに一言かけておきな。",
+    "牡牛座": "牡牛座の男は、いつもの店、いつもの過ごし方が好き。特別なことより、落ち着ける時間を喜びやすいよ。",
+    "双子座": "双子座の男は、この時期あちこちに顔を出す。返事が軽くても、気が無いとは限らないね。",
+    "蟹座": "蟹座の男は、家族や身内のことに気が向きやすい。あんたを身内に入れたいかどうかが見える時期だよ。",
+    "獅子座": "獅子座の男は、いいところを見せたくなる時期。頼ってあげると、張り切りやすいね。",
+    "乙女座": "乙女座の男は、年末の細かい段取りで手いっぱい。手伝える所を1つ見つけると近づけるよ。",
+    "天秤座": "天秤座の男は、みんなに角が立たない過ごし方を考えやすい。あんたから、はっきり誘う方が通るね。",
+    "蠍座": "蠍座の男は、口には出さないけど、誰と過ごすかを深く考えてる。軽く聞いて、答えを急がせないことだよ。",
+    "射手座": "射手座の男は、誕生日のあとで気が大きくなりやすい。先の約束を1つ取るなら、今がいい時期に視えるよ。",
+    "山羊座": "山羊座の男は、年末は仕事を締めることが先。会えなくても、年明けの約束を取っておけば十分だね。",
+    "水瓶座": "水瓶座の男は、世間のイベントに乗るのが照れくさい。特別な日にしなくていいと言うと楽になるよ。",
+    "魚座": "魚座の男は、雰囲気に流されやすい時期。あんたが決めた予定に、気持ちよく乗ってくれやすいね。",
+}
+ANTA_SEIZA = {  # あんたの誕生日4桁 → 星座 → 年末に自分に許すといいこと
+    "牡羊座": "年末は、待つのをやめていい。動きたい日は、あんたから動きな。",
+    "牡牛座": "年末は、自分を甘やかしていい。美味しいものを1つ、自分のために選びな。",
+    "双子座": "年末は、気持ちを話していい。1人で抱えずに、誰か1人に聞いてもらいな。",
+    "蟹座": "年末は、人の世話を休んでいい。あんたが世話をされる側に回る日を作りな。",
+    "獅子座": "年末は、頑張った自分を褒めていい。今年できたことを3つ数えてみな。",
+    "乙女座": "年末は、完璧じゃなくていい。大掃除は半分で止めても、縁は逃げないよ。",
+    "天秤座": "年末は、断っていい。気が進まない誘いを1つ断ると、本当に会いたい人の席が空くよ。",
+    "蠍座": "年末は、気持ちを少し見せていい。全部じゃなくていい。1つだけ言葉にしな。",
+    "射手座": "年末は、遠くを見ていい。来年行きたい場所を1つ決めると、気持ちが軽くなるよ。",
+    "山羊座": "年末は、肩の荷を下ろしていい。誕生日の月くらい、責任を誰かに預けな。",
+    "水瓶座": "年末は、1人の時間を取っていい。1人で整えた方が、人に優しくなれる人だよ。",
+    "魚座": "年末は、泣いていい。我慢した分を流すと、年明けの景色が変わるよ。",
+}
+OMOIDE = {  # 今年いちばん思い出に残ってる月 → 季節 → 来年に持っていくもの
+    "春": ["春が残ってるなら、始まりの気持ちを来年に持っていきな。最初に惹かれた理由を、時々思い出すといい。",
+           "春の思い出は、勢いの記憶。来年も、迷った時は先に一歩出る方を選びな。"],
+    "夏": ["夏が残ってるなら、2人で笑った時間を持っていきな。重くなった時ほど、軽く遊ぶ日を作るといい。",
+           "夏の思い出は、近づいた記憶。来年は、その距離を当たり前にしない一言を足しな。"],
+    "秋": ["秋が残ってるなら、話し合えた記憶を持っていきな。黙るより、短くても言葉にする方が2人に合ってる。",
+           "秋の思い出は、深まった記憶。来年は、深い話を年に1回は2人でしな。"],
+    "冬": ["冬が残ってるなら、そばにいた温かさを持っていきな。寒い日に会えることを、来年も大事にするといい。",
+           "冬の思い出は、支え合った記憶。来年は、支える役と支えられる役を入れ替えてみな。"],
+}
+
+
+def kisetsu_of(m: int) -> str:
+    return "春" if 3 <= m <= 5 else "夏" if 6 <= m <= 8 else "秋" if 9 <= m <= 11 else "冬"
+
+
+def ichiketa(n: int) -> int:
+    while n > 9:
+        n = sum(int(c) for c in str(n))
+    return n
+
+
+def toshinosa_reply(username, n, rnd, used=()):
+    band = next(t for lim, t in TOSHINOSA if n <= lim)
+    head = "同い年だね。" if n == 0 else f"{n}つ違いだね。"
+    return "\n".join([pick(HEAD, used, rnd).format(n=name_of(username)), head + pick(band, used, rnd), pick(TEASE, used, rnd)])
+
+
+def hi2_reply(username, a, b, rnd, used=()):
+    x, y = ichiketa(a), ichiketa(b)
+    d = abs(x - y)
+    key = 0 if d == 0 else 1 if d <= 2 else 2 if d <= 5 else 3
+    return "\n".join([pick(HEAD, used, rnd).format(n=name_of(username)), f"{a}日と{b}日、数にすると{x}と{y}だね。" + pick(HI_KAMI[key], used, rnd),
+                      pick(TEASE, used, rnd)])
+
+
+def kare_tsuki_reply(username, m, rnd, used=()):
+    return "\n".join([pick(HEAD, used, rnd).format(n=name_of(username)), f"{m}月生まれの男は、{UMARE[m]}人。" + KARE_FUYU[m],
+                      pick(TEASE, used, rnd)])
+
+
+def anta_nenrei_reply(username, n, rnd, used=()):
+    band = next(t for lim, t in ANTA_NENREI if n <= lim)
+    return "\n".join([pick(HEAD, used, rnd).format(n=name_of(username)), f"{n}歳のあんた。" + pick(band, used, rnd), pick(TEASE, used, rnd)])
+
+
+def seiza_name_of(comment: str):
+    s = unicodedata.normalize("NFKC", comment)
+    hits = {v for k, v in SEIZA_NAMES.items() if k in s}
+    return hits.pop() if len(hits) == 1 else None
+
+
+def kare_seiza_reply(username, name, rnd, used=()):
+    return "\n".join([pick(HEAD, used, rnd).format(n=name_of(username)), SEIZA_XMAS[name], pick(TEASE, used, rnd)])
+
+
+def anta_seiza_reply(username, mo, da, rnd, used=()):
+    name, _ = seinen.zodiac(date(2000, mo, da))
+    return "\n".join([pick(HEAD, used, rnd).format(n=name_of(username)), f"{mo}月{da}日なら、あんたは{name}だね。" + ANTA_SEIZA[name],
+                      pick(TEASE, used, rnd)])
+
+
+def omoide_reply(username, m, rnd, used=()):
+    k = kisetsu_of(m)
+    return "\n".join([pick(HEAD, used, rnd).format(n=name_of(username)), f"{m}月、{k}だね。" + pick(OMOIDE[k], used, rnd), pick(TEASE, used, rnd)])
+
+
+def week9_reply(username, comment, post_text, rnd, used=()):
+    """9週目の新しいお題。当てはまらなければ None（ほかの型へ進む）"""
+    s = unicodedata.normalize("NFKC", comment)
+    if "年の差" in post_text:
+        if re.search(r"同い年|同じ年|おない", s):
+            return toshinosa_reply(username, 0, rnd, used), ""
+        n = number_of(s)
+        return (toshinosa_reply(username, n, rnd, used), "") if n is not None and 0 <= n <= 40 else (None, "年の差が読めない")
+    if "日を2つ" in post_text:
+        nums = [int(x) for x in re.findall(r"(?<!\d)(\d{1,2})(?!\d)", s) if 1 <= int(x) <= 31]
+        return (hi2_reply(username, nums[0], nums[1], rnd, used), "") if len(nums) == 2 else (None, "日が2つ読めない")
+    if "彼の生まれ月" in post_text:
+        nums = months_of(s)
+        return (kare_tsuki_reply(username, nums[0], rnd, used), "") if len(nums) == 1 else (None, "月が読めない")
+    if "あんたの年齢" in post_text:
+        n = number_of(s)
+        return (anta_nenrei_reply(username, n, rnd, used), "") if n and 15 <= n <= 100 else (None, "年齢が読めない")
+    if "彼の星座" in post_text:
+        name = seiza_name_of(s)
+        if not name:  # 「分からなければ誕生日でもいい」と書いてある
+            t = tanjobi_of(s)
+            name = seinen.zodiac(date(2000, t[0], t[1]))[0] if t else None
+        return (kare_seiza_reply(username, name, rnd, used), "") if name else (None, "星座が読めない")
+    if "あんたの誕生日" in post_text:
+        t = tanjobi_of(s)
+        return (anta_seiza_reply(username, t[0], t[1], rnd, used), "") if t else (None, "誕生日が読めない")
+    if "思い出の月" in post_text:
+        nums = months_of(s)
+        return (omoide_reply(username, nums[0], rnd, used), "") if len(nums) == 1 else (None, "月が読めない")
+    return None
+
+
 # 2026/11/06 みかちゃん「今夜は初視10人」の手動投稿へのコメント＝リンクへ案内する。1時半を過ぎたら返さない（この夜だけ）
 TONIGHT_FROM = JST.localize(datetime(2026, 11, 6, 23, 0))
 TONIGHT_UNTIL = JST.localize(datetime(2026, 11, 7, 1, 30))
@@ -639,6 +822,9 @@ def make_reply(username: str, comment: str, post_text: str, today: date, seed: s
         return None, "気持ちが重い言葉あり（手で）"
     if post_text.startswith(TONIGHT_MARK):
         return pick(TONIGHT, used, rnd).format(n=name_of(username)), ""
+    w9 = week9_reply(username, comment, post_text, rnd, used)
+    if w9:
+        return w9
     if "生まれ年" in post_text:  # 11/29 彼の生まれ年4桁 → 干支 → 年の瀬の過ごし方
         n = number_of(comment)
         return (toshi_reply(username, n, rnd, used), "") if n and 1940 <= n <= 2010 else (None, "生まれ年が読めない")
